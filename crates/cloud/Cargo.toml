@@ -1,0 +1,40 @@
+[package]
+name = "qdm-cloud"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+name = "qdm_cloud"
+
+[dependencies]
+qdm-core.workspace = true
+qdm-telemetry.workspace = true
+keyring.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+chrono.workspace = true
+opendal.workspace = true
+dropbox-sdk.workspace = true
+oauth2.workspace = true
+oauth-device-flows.workspace = true
+graph-rs-sdk.workspace = true
+tokio.workspace = true
+async-trait.workspace = true
+futures.workspace = true
+url.workspace = true
+rand.workspace = true
+sha2.workspace = true
+tiny_http.workspace = true
+reqwest.workspace = true
+bytes.workspace = true
+
+[dev-dependencies]
+wiremock.workspace = true
+anyhow.workspace = true
+base64.workspace = true
+http.workspace = true
+serde_json.workspace = true

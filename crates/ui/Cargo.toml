@@ -1,0 +1,25 @@
+[package]
+name = "qdm-ui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+name = "qdm_ui"
+
+[dependencies]
+qdm-core.workspace = true
+qdm-media.workspace = true
+cosmic-text.workspace = true
+egui.workspace = true
+eframe.workspace = true
+image.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+dirs.workspace = true
+anyhow.workspace = true
+
+[dev-dependencies]
+image.workspace = true

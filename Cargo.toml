@@ -1,0 +1,67 @@
+[workspace]
+resolver = "3"
+members = ["crates/app", "crates/core", "crates/cloud", "crates/download", "crates/media", "crates/ui", "crates/telemetry"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+# Internal crates (lib names are prefixed to avoid shadowing built-in `core`).
+qdm-app = { path = "crates/app" }
+qdm-core = { path = "crates/core" }
+qdm-cloud = { path = "crates/cloud" }
+qdm-download = { path = "crates/download" }
+qdm-media = { path = "crates/media" }
+qdm-ui = { path = "crates/ui" }
+qdm-telemetry = { path = "crates/telemetry" }
+
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+tracing-appender = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+anyhow = "1"
+chrono = { version = "0.4", features = ["serde"] }
+url = "2"
+dirs = "6"
+sha2 = "0.10"
+rand = "0.9"
+futures = "0.3"
+async-trait = "0.1"
+
+# Mandated crates (see docs/architecture.md for rationale).
+opendal = { version = "0.60", features = ["services-gdrive", "services-onedrive", "services-dropbox", "services-webdav"] }
+gosh-dl = { version = "0.7", default-features = false, features = ["http", "storage"] }
+keyring = { version = "=3.6.3", default-features = false, features = ["async-secret-service", "crypto-rust"] }
+graph-rs-sdk = { version = "3.0.1", default-features = false, features = ["rustls-tls"] }
+dropbox-sdk = { version = "0.21", default-features = false, features = ["dbx_auth", "dbx_files", "dbx_users", "default_async_client"] }
+oauth2 = { version = "5", default-features = false, features = ["reqwest", "rustls-tls"] }
+oauth-device-flows = "0.1"
+alhazen-core = { version = "0.9", features = ["audio-output"] }
+image = "0.25"
+infer = "0.19"
+cosmic-text = "0.14"
+egui = "0.33"
+eframe = { version = "0.33", default-features = false, features = ["glow", "default_fonts", "wayland", "x11"] }
+opentelemetry = { version = "0.33", features = ["trace"] }
+opentelemetry_sdk = { version = "0.33", features = ["trace", "rt-tokio"] }
+opentelemetry-otlp = { version = "0.33", default-features = false, features = ["http-proto", "reqwest-client", "trace", "reqwest-rustls"] }
+tracing-opentelemetry = "0.34"
+tiny_http = "0.12"
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "http2", "stream"] }
+bytes = "1"
+base64 = "0.22"
+http = "1"
+tempfile = "3"
+rustix = { version = "1", features = ["fs"] }
+wiremock = "0.6"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

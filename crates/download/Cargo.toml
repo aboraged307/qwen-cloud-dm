@@ -1,0 +1,33 @@
+[package]
+name = "qdm-download"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+name = "qdm_download"
+
+[[bin]]
+name = "resume-probe"
+path = "src/bin/resume_probe.rs"
+
+[dependencies]
+qdm-core.workspace = true
+qdm-cloud.workspace = true
+qdm-telemetry.workspace = true
+gosh-dl.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+rustix.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+tiny_http.workspace = true
+wiremock.workspace = true
+tempfile.workspace = true

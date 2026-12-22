@@ -1,0 +1,26 @@
+[package]
+name = "qdm-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+name = "qdm_app"
+
+[[bin]]
+name = "qdm"
+path = "src/main.rs"
+
+[dependencies]
+qdm-core.workspace = true
+qdm-cloud.workspace = true
+qdm-download.workspace = true
+qdm-media.workspace = true
+qdm-ui.workspace = true
+qdm-telemetry.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+anyhow.workspace = true
+dirs.workspace = true
+keyring.workspace = true

@@ -1,0 +1,18 @@
+[package]
+name = "qdm-media"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+name = "qdm_media"
+
+[dependencies]
+alhazen-core.workspace = true
+image.workspace = true
+infer.workspace = true
+tokio.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
