@@ -29,6 +29,15 @@ jobs:
             libsecret-1-0 \
             libsecret-tools
 
+      # The media playback test opens an ALSA PCM device; headless runners have
+      # no sound card. Load the snd-dummy driver so a (virtual) card exists.
+      - name: Provide a dummy ALSA device
+        run: |
+          if ! sudo modprobe snd-dummy 2>/dev/null; then
+            sudo apt-get install -y "linux-modules-extra-$(uname -r)"
+            sudo modprobe snd-dummy
+          fi
+
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
