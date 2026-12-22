@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  test:
+    name: Test (Linux x86_64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            nasm \
+            libasound2-dev \
+            libfontconfig1-dev \
+            gnome-keyring \
+            dbus-x11 \
+            libsecret-1-0 \
+            libsecret-tools
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --workspace --locked
+
+      # The keyring tests require a real, persistent Secret Service (not the
+      # in-memory mock). Start a session bus and gnome-keyring with a fresh,
+      # unlocked login collection, then verify it round-trips a secret.
+      # A NON-empty password is required: --unlock creates AND unlocks the
+      # login keyring (an empty password leaves no collection behind).
+      - name: Start Secret Service
+        run: |
+          eval "$(dbus-launch --sh-syntax)"
+          echo "DBUS_SESSION_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS" >> "$GITHUB_ENV"
+          gnome-keyring-daemon --components=secrets --daemonize --unlock <<< 'ci-password'
+          echo ci-sentinel | secret-tool store --label=ci ci sentinel
+          test "$(secret-tool lookup ci sentinel)" = "ci-sentinel"
+          secret-tool clear ci sentinel
+
+      - name: Test
+        run: cargo test --workspace --locked
