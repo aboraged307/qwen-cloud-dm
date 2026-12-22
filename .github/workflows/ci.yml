@@ -30,13 +30,12 @@ jobs:
             libsecret-tools
 
       # The media playback test opens an ALSA PCM device; headless runners have
-      # no sound card. Load the snd-dummy driver so a (virtual) card exists.
-      - name: Provide a dummy ALSA device
+      # no sound card (and Azure kernels lack loadable snd-dummy). Point ALSA at
+      # a null PCM so the audio path works without hardware or kernel modules.
+      - name: Configure headless ALSA (null device)
         run: |
-          if ! sudo modprobe snd-dummy 2>/dev/null; then
-            sudo apt-get install -y "linux-modules-extra-$(uname -r)"
-            sudo modprobe snd-dummy
-          fi
+          printf 'pcm.!default { type null }\nctl.!default { type null }\n' > "$RUNNER_TEMP/null-asoundrc"
+          echo "ALSA_CONFIG_PATH=$RUNNER_TEMP/null-asoundrc" >> "$GITHUB_ENV"
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
