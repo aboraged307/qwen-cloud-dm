@@ -47,18 +47,18 @@ jobs:
         run: cargo build --workspace --locked
 
       # The keyring tests require a real, persistent Secret Service (not the
-      # in-memory mock). Start a session bus and gnome-keyring with a fresh,
-      # unlocked login collection, then verify it round-trips a secret.
-      # A NON-empty password is required: --unlock creates AND unlocks the
-      # login keyring (an empty password leaves no collection behind).
-      - name: Start Secret Service
-        run: |
-          eval "$(dbus-launch --sh-syntax)"
-          echo "DBUS_SESSION_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS" >> "$GITHUB_ENV"
-          gnome-keyring-daemon --components=secrets --daemonize --unlock <<< 'ci-password'
-          echo ci-sentinel | secret-tool store --label=ci ci sentinel
-          test "$(secret-tool lookup ci sentinel)" = "ci-sentinel"
-          secret-tool clear ci sentinel
-
+      # in-memory mock). Run the session bus, gnome-keyring, and the tests in
+      # ONE session so the daemon stays alive for the whole run — a daemon
+      # started in a separate step can disconnect mid-run on some runner images.
+      # A NON-empty --unlock password creates AND unlocks a fresh login
+      # collection (an empty password leaves no collection behind). Verify the
+      # store round-trips a secret before testing.
       - name: Test
-        run: cargo test --workspace --locked
+        run: |
+          dbus-run-session -- bash -euo pipefail -c '
+            gnome-keyring-daemon --components=secrets --daemonize --unlock <<< "ci-password"
+            echo ci-sentinel | secret-tool store --label=ci ci sentinel
+            test "$(secret-tool lookup ci sentinel)" = "ci-sentinel"
+            secret-tool clear ci sentinel
+            cargo test --workspace --locked
+          '
