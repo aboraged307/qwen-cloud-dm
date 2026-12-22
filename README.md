@@ -1,5 +1,7 @@
 # qwen-cloud-dm
 
+[![CI](https://github.com/aboraged307/qwen-cloud-dm/actions/workflows/ci.yml/badge.svg)](https://github.com/aboraged307/qwen-cloud-dm/actions/workflows/ci.yml)
+
 A lightweight, native Linux desktop application (Rust) that synchronises with
 and downloads files from **Google Drive, Microsoft OneDrive, Dropbox, and
 iCloud**. No embedded browser/Electron/WebKit is used for the main UI; the
