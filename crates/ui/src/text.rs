@@ -11,9 +11,27 @@ use cosmic_text::{Attrs, Buffer, Color, Family, FontSystem, Metrics, Shaping, Sw
 pub const ARABIC_FONT: &[u8] = include_bytes!("../assets/NotoNaskhArabic.ttf");
 pub const ARABIC_FAMILY: &str = "Noto Naskh Arabic";
 
-/// A font system with only the bundled font — deterministic for golden tests.
+/// A no-op fallback so shaping never consults platform fonts (fontconfig).
+/// This keeps rendering identical across machines for the golden-image test.
+struct NoFallback;
+impl cosmic_text::Fallback for NoFallback {
+    fn common_fallback(&self) -> &[&'static str] {
+        &[]
+    }
+    fn forbidden_fallback(&self) -> &[&'static str] {
+        &[]
+    }
+    fn script_fallback(&self, _script: unicode_script::Script, _locale: &str) -> &[&'static str] {
+        &[]
+    }
+}
+
+/// A font system with only the bundled font and no platform fallback —
+/// fully deterministic for golden tests (independent of installed system fonts).
 pub fn bundled_font_system() -> FontSystem {
-    FontSystem::new_with_fonts([cosmic_text::fontdb::Source::Binary(Arc::new(ARABIC_FONT.to_vec()))])
+    let mut db = cosmic_text::fontdb::Database::new();
+    db.load_font_source(cosmic_text::fontdb::Source::Binary(Arc::new(ARABIC_FONT.to_vec())));
+    FontSystem::new_with_locale_and_db_and_fallback("en".to_string(), db, NoFallback)
 }
 
 /// A font system for the UI: system fonts (Fontconfig fallback) plus the
@@ -91,8 +109,8 @@ mod tests {
         assert!(glyphs > 0);
         // Contextual shaping (joined letter forms) is verified visually by the
         // RTL golden-image test; here we confirm bidi resolution and that the
-        // text shaped into glyphs at all.
-        assert!(glyphs <= text.chars().count());
+        // text shaped into glyphs at all. (Glyph count is not bounded by the
+        // character count: shaping may insert mark/cluster glyphs.)
     }
 
     #[test]

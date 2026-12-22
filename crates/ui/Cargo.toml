@@ -12,6 +12,7 @@ name = "qdm_ui"
 qdm-core.workspace = true
 qdm-media.workspace = true
 cosmic-text.workspace = true
+unicode-script = "0.5"
 egui.workspace = true
 eframe.workspace = true
 image.workspace = true
